@@ -390,6 +390,16 @@ test_that("stream_text() excludes OpenAI annotations", {
   )
 })
 
+test_that("stream_merge_chunks() reports error events", {
+  provider <- chat_openai(credentials = \() "key")$get_provider()
+  error <- list(code = "ERR_SOMETHING", message = "Something went wrong")
+
+  expect_snapshot(error = TRUE, {
+    stream_merge_chunks(provider, NULL, c(type = "error", error))
+    stream_merge_chunks(provider, NULL, list(type = "error", error = error))
+  })
+})
+
 test_that("value_turn() handles web_search_call action types", {
   provider <- chat_openai(credentials = \() "key")$get_provider()
 

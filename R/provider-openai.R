@@ -302,8 +302,9 @@ method(stream_merge_chunks, ProviderOpenAI) <- function(
     cli::cli_abort(c("Request failed ({error$code})", "{error$message}"))
   } else if (chunk$type == "error") {
     # https://platform.openai.com/docs/api-reference/responses-streaming/error
-    error <- chunk$error
-    cli::cli_abort(c("Request errored ({error$type})", "{error$message}"))
+    error <- chunk$error %||% chunk
+    type <- error$code %||% error$type
+    cli::cli_abort(c("Request errored ({type})", "{error$message}"))
   }
 }
 
